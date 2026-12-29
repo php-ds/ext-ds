@@ -641,6 +641,17 @@ static void add_traversable_to_seq(ds_seq_t *seq, zval *obj)
 static void add_array_to_seq(ds_seq_t *seq, HashTable *arr)
 {
     zval *value;
+
+    if (seq->size == 0 && seq->head == 0) {
+        ds_seq_allocate(seq, zend_hash_num_elements(arr));
+        ZEND_HASH_FOREACH_VAL(arr, value) {
+            ZVAL_COPY(&seq->buffer[seq->size++], value);
+        }
+        ZEND_HASH_FOREACH_END();
+        seq->tail = seq->size & (seq->capacity - 1);
+        return;
+    }
+
     ZEND_HASH_FOREACH_VAL(arr, value) {
         ds_seq_push(seq, value);
     }
