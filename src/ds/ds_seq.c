@@ -495,6 +495,16 @@ static zend_long ds_seq_find_index(ds_seq_t *seq, zval *value)
 
     zend_long index;
 
+    if (Z_TYPE_P(value) == IS_LONG) {
+        for (index = 0; index < seq->size; index++, head++) {
+            zval *item = &seq->buffer[head & mask];
+            if (Z_TYPE_P(item) == IS_LONG && Z_LVAL_P(item) == Z_LVAL_P(value)) {
+                return index;
+            }
+        }
+        return FAILURE;
+    }
+
     for (index = 0; index < seq->size; index++, head++) {
         if (zend_is_identical(value, &seq->buffer[head & mask])) {
             return index;
