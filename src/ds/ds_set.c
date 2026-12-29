@@ -407,12 +407,18 @@ void ds_set_to_array(ds_set_t *set, zval *arr)
     zval *value;
 
     array_init_size(arr, set->table->size);
-
-    DS_HTABLE_FOREACH_KEY(set->table, value) {
-        add_next_index_zval(arr, value);
-        Z_TRY_ADDREF_P(value);
+    if (DS_SET_IS_EMPTY(set)) {
+        return;
     }
-    DS_HTABLE_FOREACH_END();
+    zend_hash_real_init_packed(Z_ARR_P(arr));
+
+    ZEND_HASH_FILL_PACKED(Z_ARR_P(arr)) {
+        DS_HTABLE_FOREACH_KEY(set->table, value) {
+            ZEND_HASH_FILL_ADD(value);
+            Z_TRY_ADDREF_P(value);
+        }
+        DS_HTABLE_FOREACH_END();
+    } ZEND_HASH_FILL_END();
 }
 
 void ds_set_sum(ds_set_t *set, zval *return_value)
