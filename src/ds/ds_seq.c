@@ -574,12 +574,15 @@ void ds_seq_to_array(ds_seq_t *seq, zval *array)
     } else {
         zval *value;
         array_init_size(array, seq->size);
+        zend_hash_real_init_packed(Z_ARR_P(array));
 
-        DS_SEQ_FOREACH(seq, value) {
-            add_next_index_zval(array, value);
-            Z_TRY_ADDREF_P(value);
-        }
-        DS_SEQ_FOREACH_END();
+        ZEND_HASH_FILL_PACKED(Z_ARR_P(array)) {
+            DS_SEQ_FOREACH(seq, value) {
+                ZEND_HASH_FILL_ADD(value);
+                Z_TRY_ADDREF_P(value);
+            }
+            DS_SEQ_FOREACH_END();
+        } ZEND_HASH_FILL_END();
     }
 }
 
