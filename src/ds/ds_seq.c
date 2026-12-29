@@ -752,7 +752,7 @@ ds_seq_t *ds_seq_filter_callback(ds_seq_t *seq, FCI_PARAMS)
     } else {
         zval retval;
         zval *val;
-        zval *buf = ds_allocate_zval_buffer(seq->capacity);
+        zval *buf = ds_allocate_zval_buffer(ds_seq_get_capacity_for_size(seq->size));
         zval *dst = buf;
 
         DS_SEQ_FOREACH(seq, val) {
@@ -793,7 +793,7 @@ ds_seq_t *ds_seq_filter(ds_seq_t *seq)
         return ds_seq();
 
     } else {
-        zval *buf = ds_allocate_zval_buffer(seq->capacity);
+        zval *buf = ds_allocate_zval_buffer(ds_seq_get_capacity_for_size(seq->size));
         zval *dst = buf;
         zval *src = NULL;
 
