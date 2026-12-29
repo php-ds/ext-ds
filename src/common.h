@@ -86,7 +86,9 @@ do {                    \
  */
 #define DS_ADD_TO_SUM(val, sum)                                         \
 do {                                                                    \
-    if (Z_TYPE_P(val) == IS_LONG || Z_TYPE_P(val) == IS_DOUBLE) {       \
+    if (Z_TYPE_P(sum) == IS_LONG && Z_TYPE_P(val) == IS_LONG) {         \
+        fast_long_add_function(sum, sum, val);                          \
+    } else if (Z_TYPE_P(val) == IS_LONG || Z_TYPE_P(val) == IS_DOUBLE) { \
         add_function(sum, sum, val);                                    \
     } else {                                                            \
         zval _num;                                                      \
